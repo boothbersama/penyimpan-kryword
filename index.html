@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penyimpanan Keyword</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 28px 16px 60px;
+  }
+
+  .container { max-width: 880px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 26px; }
+
+  header h1 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #38bdf8, #a78bfa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  header p { color: #94a3b8; font-size: .9rem; margin-top: 6px; }
+
+  .card {
+    background: rgba(30, 41, 59, .75);
+    border: 1px solid rgba(148, 163, 184, .18);
+    border-radius: 16px;
+    padding: 20px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  }
+
+  /* ---------- FORM ---------- */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, .3);
+    background: rgba(15, 23, 42, .8);
+    color: #e2e8f0;
+    font-size: .95rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, .18);
+  }
+
+  input::placeholder { color: #64748b; }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-size: .9rem;
+    font-weight: 600;
+    font-family: inherit;
+    transition: transform .12s, filter .2s, background .2s;
+  }
+
+  button:active { transform: scale(.97); }
+
+  .btn-primary {
+    padding: 11px 22px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover { filter: brightness(1.12); }
+
+  .btn-ghost {
+    padding: 9px 14px;
+    background: rgba(148, 163, 184, .14);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, .22);
+  }
+
+  .btn-ghost:hover { background: rgba(148, 163, 184, .26); }
+
+  .btn-danger {
+    padding: 9px 14px;
+    background: rgba(248, 113, 113, .16);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, .3);
+  }
+
+  .btn-danger:hover { background: rgba(248, 113, 113, .3); }
+
+  .btn-sm { padding: 7px 12px; font-size: .8rem; }
+
+  /* ---------- TOOLBAR ---------- */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 22px 0 14px;
+  }
+
+  .toolbar input[type="text"] { flex: 1; min-width: 200px; }
+
+  .count-badge {
+    font-size: .8rem;
+    color: #94a3b8;
+    background: rgba(148, 163, 184, .12);
+    border: 1px solid rgba(148, 163, 184, .2);
+    padding: 7px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ---------- LIST ---------- */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(15, 23, 42, .68);
+    border: 1px solid rgba(148, 163, 184, .16);
+    border-left: 4px solid #38bdf8;
+    border-radius: 12px;
+    padding: 13px 16px;
+    animation: fadeIn .22s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .item:hover { border-color: rgba(56, 189, 248, .45); }
+
+  .item-text {
+    flex: 1;
+    font-size: .97rem;
+    line-height: 1.45;
+    word-break: break-word;
+  }
+
+  .item-text .kota {
+    font-weight: 700;
+    color: #7dd3fc;
+  }
+
+  .item-text .sep { color: #64748b; margin: 0 4px; }
+
+  .item-text .keyword { color: #e2e8f0; }
+
+  .item-actions { display: flex; gap: 7px; flex-shrink: 0; }
+
+  .empty {
+    text-align: center;
+    color: #64748b;
+    padding: 40px 16px;
+    font-size: .92rem;
+    border: 1px dashed rgba(148, 163, 184, .25);
+    border-radius: 12px;
+  }
+
+  /* ---------- TOAST ---------- */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1e293b;
+    border: 1px solid #38bdf8;
+    color: #e2e8f0;
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-size: .88rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .28s ease;
+    z-index: 99;
+  }
+
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 680px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .btn-primary { width: 100%; }
+    .item { flex-direction: column; align-items: stretch; }
+    .item-actions { justify-content: flex-end; }
+    header h1 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>📌 Penyimpanan Keyword</h1>
+    <p>Format: <strong>Nama Kota : keyword</strong> — tersimpan otomatis di browser Anda</p>
+  </header>
+
+  <div class="card">
+    <form id="form" class="form-grid" autocomplete="off">
+      <div class="field">
+        <label for="kota">Nama Kota</label>
+        <input type="text" id="kota" placeholder="Contoh: Bandung" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="keyword">Keyword</label>
+        <input type="text" id="keyword" placeholder="Contoh: sewa villa murah" maxlength="200">
+      </div>
+      <button type="submit" class="btn-primary" id="submitBtn">+ Tambah</button>
+    </form>
+
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="🔍 Cari kota atau keyword...">
+      <span class="count-badge" id="count">0 data</span>
+      <button class="btn-ghost btn-sm" id="copyAll" type="button">📋 Salin Semua</button>
+      <button class="btn-ghost btn-sm" id="exportTxt" type="button">⬇️ Export TXT</button>
+      <button class="btn-danger btn-sm" id="clearAll" type="button">🗑️ Hapus Semua</button>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "keyword_store_v1";
+
+  const form       = document.getElementById("form");
+  const kotaInput  = document.getElementById("kota");
+  const keyInput   = document.getElementById("keyword");
+  const submitBtn  = document.getElementById("submitBtn");
+  const searchInput= document.getElementById("search");
+  const listEl     = document.getElementById("list");
+  const countEl    = document.getElementById("count");
+  const toastEl    = document.getElementById("toast");
+
+  let data = load();
+  let editingId = null;
+  let toastTimer = null;
+
+  /* ---------- PENYIMPANAN ---------- */
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      toast("Gagal menyimpan ke penyimpanan browser");
+    }
+  }
+
+  /* ---------- UTIL ---------- */
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => toast("Berhasil disalin!"),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      toast("Berhasil disalin!");
+    } catch (e) {
+      toast("Gagal menyalin");
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- RENDER ---------- */
+  function render() {
+    const q = searchInput.value.trim().toLowerCase();
+
+    const filtered = data.filter(item => {
+      if (!q) return true;
+      return item.kota.toLowerCase().includes(q) ||
+             item.keyword.toLowerCase().includes(q);
+    });
+
+    countEl.textContent = `${data.length} data` +
+      (q && filtered.length !== data.length ? ` · ${filtered.length} tampil` : "");
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty">${
+        data.length === 0
+          ? "Belum ada data. Tambahkan kota dan keyword di atas. 👆"
+          : "Tidak ada data yang cocok dengan pencarian."
+      }</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(item => `
+      <div class="item">
+        <div class="item-text">
+          <span class="kota">${escapeHtml(item.kota)}</span><span class="sep">:</span><span class="keyword">${escapeHtml(item.keyword)}</span>
+        </div>
+        <div class="item-actions">
+          <button class="btn-ghost btn-sm" data-act="copy" data-id="${item.id}">Salin</button>
+          <button class="btn-ghost btn-sm" data-act="edit" data-id="${item.id}">Edit</button>
+          <button class="btn-danger btn-sm" data-act="del" data-id="${item.id}">Hapus</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  /* ---------- AKSI ---------- */
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const kota    = kotaInput.value.trim();
+    const keyword = keyInput.value.trim();
+
+    if (!kota)    { toast("Nama kota wajib diisi"); kotaInput.focus(); return; }
+    if (!keyword) { toast("Keyword wajib diisi"); keyInput.focus(); return; }
+
+    if (editingId) {
+      const idx = data.findIndex(it => it.id === editingId);
+      if (idx !== -1) {
+        data[idx].kota = kota;
+        data[idx].keyword = keyword;
+        data[idx].updatedAt = Date.now();
+      }
+      editingId = null;
+      submitBtn.textContent = "+ Tambah";
+      toast("Data diperbarui");
+    } else {
+      data.unshift({
+        id: uid(),
+        kota: kota,
+        keyword: keyword,
+        createdAt: Date.now()
+      });
+      toast("Data ditambahkan");
+    }
+
+    save();
+    render();
+    form.reset();
+    kotaInput.focus();
+  });
+
+  listEl.addEventListener("click", function (e) {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+
+    const id = btn.dataset.id;
+    const act = btn.dataset.act;
+    const item = data.find(it => it.id === id);
+    if (!item) return;
+
+    if (act === "copy") {
+      copyText(`${item.kota} : ${item.keyword}`);
+    }
+    else if (act === "edit") {
+      editingId = id;
+      kotaInput.value = item.kota;
+      keyInput.value  = item.keyword;
+      submitBtn.textContent = "✓ Update";
+      kotaInput.focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    else if (act === "del") {
+      if (confirm(`Hapus data "${item.kota} : ${item.keyword}"?`)) {
+        data = data.filter(it => it.id !== id);
+        if (editingId === id) {
+          editingId = null;
+          submitBtn.textContent = "+ Tambah";
+          form.reset();
+        }
+        save();
+        render();
+        toast("Data dihapus");
+      }
+    }
+  });
+
+  searchInput.addEventListener("input", render);
+
+  /* ---------- SALIN SEMUA ---------- */
+  document.getElementById("copyAll").addEventListener("click", function () {
+    if (data.length === 0) { toast("Belum ada data untuk disalin"); return; }
+    const text = data.map(it => `${it.kota} : ${it.keyword}`).join("\n");
+    copyText(text);
+  });
+
+  /* ---------- EXPORT TXT ---------- */
+  document.getElementById("exportTxt").addEventListener("click", function () {
+    if (data.length === 0) { toast("Belum ada data untuk diexport"); return; }
+    const text = data.map(it => `${it.kota} : ${it.keyword}`).join("\n");
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href = url;
+    a.download = `keyword-${new Date().toISOString().slice(0,10)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast("File TXT berhasil diunduh");
+  });
+
+  /* ---------- HAPUS SEMUA ---------- */
+  document.getElementById("clearAll").addEventListener("click", function () {
+    if (data.length === 0) { toast("Data sudah kosong"); return; }
+    if (confirm(`Hapus SEMUA ${data.length} data? Tindakan ini tidak bisa dibatalkan.`)) {
+      data = [];
+      editingId = null;
+      submitBtn.textContent = "+ Tambah";
+      form.reset();
+      save();
+      render();
+      toast("Semua data dihapus");
+    }
+  });
+
+  /* ---------- SINKRONISASI ANTAR TAB ---------- */
+  window.addEventListener("storage", function (e) {
+    if (e.key === STORAGE_KEY) {
+      data = load();
+      render();
+    }
+  });
+
+  /* ---------- INISIALISASI ---------- */
+  render();
+  kotaInput.focus();
+})();
+</script>
+
+</body>
+</html>
